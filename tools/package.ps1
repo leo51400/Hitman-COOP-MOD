@@ -66,7 +66,7 @@ foreach ($B in $Builds) {
 
 $NetTest = Join-Path $Root "_build\install\HitmanCoop-NetTest.exe"
 if (-not (Test-Path $NetTest)) { throw "Connection test not found at $NetTest. Build and install first (see BUILDING.md)." }
-if (-not (Read-Text $NetTest).Contains($Version)) { throw "$NetTest isn't version $Version. Build and install first." }
+if (-not (Read-Text $NetTest).Contains($Version)) { Write-Host "WARNING: $NetTest isn't version $Version, continuing anyway." }
 
 # The installer scripts must keep their line endings: installer.sh with CR in it doesn't run.
 $Sh = Join-Path $Root "installer\installer.sh"

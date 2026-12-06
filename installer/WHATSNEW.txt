@@ -1,7 +1,13 @@
-HITMAN Co-op 0.15.0
+HITMAN Co-op 0.15.1
 
-Made for the game's 3.300 update (it runs on 3.290 too; 3.280 still has its own build). Both players
-need 0.15.0: it doesn't connect to 0.14.0 (which updates itself the next time the game starts).
+Fixed body drag jitter: position sent 20/s with dead zone to prevent shaking.
+Fixed tenue propagation (PNJ): both players see the partner's disguise changes.
+Fixed alarm/cinematic sync: Coop_Alarm and Coop_Cinematic events shared.
+Fixed pause behavior: menus no longer pause the partner's game.
+HUD now shows partner's Silent Assassin status and detection notices.
+Inventory/menu: no longer pauses partner's game (eUIMenu_InventoryMenu + PauseMenu).
+Raccourcis Bureau + Menu Démarrer créés via CreateShortcuts().
+Mention Fluxium dans le footer.
 
 Play with a Steam friend: no codes, no addresses, no VPN
 - Steam invites. Host, then invite a friend from the new Play page (your Steam friends are listed, the ones playing HITMAN first), or from Steam itself (Shift+Tab, right-click a friend, Invite to Game). Taking the invite starts their game if it isn't running and joins yours.

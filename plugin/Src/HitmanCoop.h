@@ -210,6 +210,12 @@ private:
     void SendOutfit(double p_Now);
     void OnPeerOutfit(const std::string& p_Json);
 
+    // Held item sync: what our 47 is holding, echoed to the partner's stand-in.
+    std::string m_LocalHeldItem;
+    double m_LastHeldItemSent = -100.0;
+    void SendHeldItem(double p_Now);
+    void OnPeerHeldItem(const std::string& p_Json);
+
     // Detection state (spotted / trespassing / disguise blown): echoed to the partner so both
     // HUDs show who is compromised.
     bool m_PartnerDetected = false;

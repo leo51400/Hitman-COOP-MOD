@@ -35,7 +35,7 @@ namespace HitmanCoopSetup
 {
     static class Program
     {
-        public const string Version = "0.15.0";
+        public const string Version = "0.15.1";
         public const string Author = "Jordan Rodrigues";
         public const string FluxiumCredit = "Fluxium (améliorations de synchronisation)";
         public const string Website = "https://github.com/JordanRodrigues021/hitman-coop";

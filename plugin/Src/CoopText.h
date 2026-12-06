@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <algorithm>
 #include <cstdio>
@@ -6,7 +6,7 @@
 #include <string_view>
 
 // Words and numbers the game-thread code and the UI share.
-inline constexpr const char* c_ModVersion = "0.15.0";
+inline constexpr const char* c_ModVersion = "0.15.1";
 
 // The game version this build is for (set by plugin/CMakeLists.txt from the SDK it is built
 // against): "3.290" normally, "3.280" for the build players who can't update get (the installer

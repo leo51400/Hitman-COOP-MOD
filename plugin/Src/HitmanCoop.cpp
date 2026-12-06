@@ -1104,6 +1104,11 @@ bool HitmanCoop::OnTeamEvent(const std::string& p_Name, const std::string& p_Jso
         return true;
     }
 
+    if (p_Name == "Coop_HeldItem") {
+        OnPeerHeldItem(p_Json);
+        return true;
+    }
+
     return false;
 }
 
@@ -1312,6 +1317,14 @@ void HitmanCoop::UpdatePlayerState() {
         m_LocalOutfit = s_LocalOutfit;
         m_LastOutfitSent = s_Now;
         SendOutfit(s_Now);
+    }
+
+    // Held item sync: tell the partner what our 47 is holding.
+    const std::string s_HeldItem = m_World.LocalHeldItem();
+    if (s_HeldItem != m_LocalHeldItem && m_FrameStatus.synced) {
+        m_LocalHeldItem = s_HeldItem;
+        m_LastHeldItemSent = s_Now;
+        SendHeldItem(s_Now);
     }
 
     m_Session->SetLocalPlayerState(s_State);
@@ -2824,6 +2837,30 @@ DEFINE_PLUGIN_DETOUR(
                 m_Session->SendMissionEvent("Coop_Detection", "{\"aware\":\"" + s_Aware + "\"}");
             }
 
+            // Security camera recording: echo to partner's HUD.
+            if (s_Name == "SecuritySystemRecorder") {
+                std::string s_What;
+                if (coop::GameEvents::String(s_Json, "event", s_What) || coop::GameEvents::String(s_Json, "Event", s_What)) {
+                    if (s_What == "spotted") {
+                        m_Session->SendMissionEvent("Coop_Detection", "{\"aware\":\"recorded\"}");
+                    }
+                }
+            }
+
+            // Mission objective completed: tell the partner.
+            if (s_Name == "ObjectiveCompleted" || s_Name == "MissionObjective" ||
+                s_Name.find("Objective") != std::string::npos) {
+                std::string s_ObjName;
+                if (coop::GameEvents::String(s_Json, "Name", s_ObjName) ||
+                    coop::GameEvents::String(s_Json, "ObjectiveName", s_ObjName)) {
+                    if (s_Now - m_LastObjectiveTold > 3.0) {
+                        m_LastObjectiveTold = s_Now;
+                        m_ObjectivesTold.insert(s_ObjName);
+                        m_Session->SendMissionEvent("Coop_Objective", "{\"name\":\"" + s_ObjName + "\"}");
+                    }
+                }
+            }
+
             // An alarm going off, or a cinematic starting: the partner sees/hears it too.
             if (s_Name.find("Alarm") != std::string::npos || s_Name.find("alarm") != std::string::npos)
                 m_Session->SendMissionEvent("Coop_Alarm", s_Name);
@@ -3161,6 +3198,33 @@ void HitmanCoop::OnPeerOutfit(const std::string& p_Json) {
         m_World.SetRemoteOutfit(s_Outfit);
         m_World.NotifyAs(SdkWorld::ToastKind::Partner, s_Partner + " changed outfit.");
     }
+}
+
+// ---------------------------------------------------------------------------
+// Held item shared between both players.
+
+void HitmanCoop::SendHeldItem(double p_Now) {
+    if (!m_Session || !m_Session->Synced())
+        return;
+
+    std::string s_Json = "{\"item\":\"" + m_LocalHeldItem + "\"}";
+    m_Session->SendMissionEvent("Coop_HeldItem", s_Json);
+}
+
+void HitmanCoop::OnPeerHeldItem(const std::string& p_Json) {
+    const std::string& s_Partner = m_FrameStatus.peerName.empty() ? std::string("Your partner") : m_FrameStatus.peerName;
+
+    std::string s_Item;
+    const size_t s_At = p_Json.find("\"item\":\"");
+    if (s_At != std::string::npos) {
+        const size_t s_Start = s_At + 8;
+        const size_t s_End = p_Json.find('"', s_Start);
+        if (s_End != std::string::npos)
+            s_Item = p_Json.substr(s_Start, s_End - s_Start);
+    }
+
+    if (!s_Item.empty())
+        m_World.SetPartnerHeldItem(s_Item);
 }
 
 DEFINE_ZHM_PLUGIN(HitmanCoop);
