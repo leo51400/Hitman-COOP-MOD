@@ -1,0 +1,10 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/cmake_install.cmake",
+		"C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/zhmmodsdk/cmake_install.cmake",
+		"C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/core/cmake_install.cmake",
+		"C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/plugin/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

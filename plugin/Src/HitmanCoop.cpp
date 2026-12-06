@@ -596,6 +596,7 @@ void HitmanCoop::LoadSettings() {
         m_LocalBubble = 25.f;
 
     m_AutoUpdate = GetSettingBool("general", "auto_update", true);
+    m_Language = GetSettingInt("general", "language", 0); // 0=English, 1=French
     m_AnyGameVersion = GetSettingBool("general", "any_game_version", false);
 
     // How much the log says (Log.h): info, or debug/trace ("verbose") for chasing a bug.
@@ -774,6 +775,7 @@ void HitmanCoop::SaveSettings() {
     }
     SetSettingBool("partner", "instinct_toggle", m_World.m_InstinctToggle);
     SetSettingBool("general", "auto_update", m_AutoUpdate);
+    SetSettingInt("general", "language", m_Language);
     {
         char s_Level[16];
         strncpy_s(s_Level, ToLowerCopy(coop::LogLevelName(static_cast<coop::LogLevel>(m_LogLevel))).c_str(), _TRUNCATE);

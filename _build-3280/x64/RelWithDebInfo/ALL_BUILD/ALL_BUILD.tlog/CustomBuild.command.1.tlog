@@ -1,0 +1,10 @@
+^C:\USERS\LEOCH\DOWNLOADS\HITMAN-COOP-MAIN\HITMAN-COOP-MAIN\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main -BC:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280 --check-stamp-file C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

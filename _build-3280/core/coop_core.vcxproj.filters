@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\core\src\Connection.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\core\src\GameEvents.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\core\src\Interpolation.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\core\src\Protocol.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\core\src\RelaySocket.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\core\src\Session.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\core\src\Socket.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\core\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{77188A55-B75D-3A60-872B-53D727A2B252}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

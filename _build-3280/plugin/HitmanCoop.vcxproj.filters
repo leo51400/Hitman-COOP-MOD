@@ -1,0 +1,158 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\BlackBox.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\BoneProbe.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\CrashGuards.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\CrashTrace.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\GamePause.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\GameTweaks.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\HitmanCoop.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\HitmanCoopUi.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\Hotkeys.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\Log.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\OnlineWatch.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\PartnerPuppet.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\PoseHook.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\RigScan.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\SdkWorld.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\SteamLink.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\TestChannel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\TypeDump.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\UiKit.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\Updater.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\WorldScript.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\BlackBox.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\BoneProbe.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\CoopText.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\CrashGuards.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\CrashTrace.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\GamePause.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\GameTweaks.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\HitmanCoop.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\Hotkeys.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\LegacySdk.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\Log.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\OnlineWatch.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\PartnerPuppet.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\PoseHook.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\RigScan.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\SdkCompat.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\SdkWorld.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\SteamLink.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\TestChannel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\TypeDump.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\UiKit.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\UpdateKey.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\Updater.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\Src\WorldScript.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\plugin\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="C:\Users\leoch\Downloads\hitman-coop-main\hitman-coop-main\_build-3280\plugin\HitmanCoop-version.rc">
+      <Filter>Source Files</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{533FB8B7-A23E-3A91-A7F0-4452B55FE7F8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{77188A55-B75D-3A60-872B-53D727A2B252}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

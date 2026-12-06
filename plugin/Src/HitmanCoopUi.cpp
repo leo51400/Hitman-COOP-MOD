@@ -2175,6 +2175,13 @@ void HitmanCoop::DrawAboutTab(const coop::SessionStatus& p_Status) {
     if (ImGui::Checkbox("Update automatically", &m_AutoUpdate))
         SaveSettings();
 
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(100);
+    if (ImGui::Combo("##language", &m_Language, "English\0French\0")) {
+        SetSettingInt("general", "language", m_Language);
+        SaveSettings();
+    }
+
     HelpMarker("When the game starts, HITMAN Co-op checks its GitHub page for a new version and downloads it by itself. "
         "It starts the next time you start the game. Nothing else is sent anywhere.");
     {

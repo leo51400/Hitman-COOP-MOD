@@ -1,0 +1,10 @@
+C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/CMakeFiles/INSTALL.dir
+C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/CMakeFiles/ALL_BUILD.dir
+C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/CMakeFiles/ZERO_CHECK.dir
+C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/zhmmodsdk/CMakeFiles/INSTALL.dir
+C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/core/CMakeFiles/coop_core.dir
+C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/core/CMakeFiles/coop_nettest.dir
+C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/core/CMakeFiles/INSTALL.dir
+C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/core/CMakeFiles/ALL_BUILD.dir
+C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/plugin/CMakeFiles/HitmanCoop.dir
+C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/plugin/CMakeFiles/INSTALL.dir

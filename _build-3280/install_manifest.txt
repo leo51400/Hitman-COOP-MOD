@@ -1,0 +1,2 @@
+C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/install/mods/HitmanCoop.dll
+C:/Users/leoch/Downloads/hitman-coop-main/hitman-coop-main/_build-3280/install/HitmanCoop-NetTest.exe

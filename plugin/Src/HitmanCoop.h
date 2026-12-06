@@ -89,6 +89,7 @@ private:
     // co-op stays off then, instead of crashing on fields that moved.
     std::string m_WrongGame;
     bool m_AnyGameVersion = false; // [general] any_game_version=1 skips that check
+    int m_Language = 0; // 0=English, 1=French
     std::string UnsupportedText() const;
 
     DECLARE_PLUGIN_DETOUR(HitmanCoop, bool, OnLoadScene, ZEntitySceneContext*, SSceneInitParameters&);
