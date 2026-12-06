@@ -1,0 +1,20 @@
+﻿# Build outputs
+_build/
+_dist/
+*.dll
+*.exe
+*.pdb
+*.zip
+*.tar.gz
+
+# IDE / editor
+.vs/
+*.user
+*.suo
+
+# Logs
+*.log
+HitmanCoop-install.log
+
+# SDK dependencies
+_deps/
