@@ -3520,7 +3520,7 @@ void SdkWorld::CollectItemChanges(std::vector<coop::ItemChange>& p_Out) {
     if (!m_InScene || m_Now < m_NextItemScan)
         return;
 
-    m_NextItemScan = m_Now + 0.1;
+    m_NextItemScan = m_Now + 0.05; // 20/s for real-time body drag sync
     HoldPinnedItems();
     CollectDoorChanges(p_Out);
     CollectBodyChanges(p_Out);
@@ -4051,12 +4051,13 @@ float SdkWorld::PullBody(MovedBody& p_Body, float p_Dt) {
     if (!s_Ragdoll || p_Dt <= 0.f || p_Body.stage == MovedBody::Waiting)
         return s_Off;
 
-    // The speed wanted: towards the place, at most a brisk drag, nothing once there.
-    const float s_Top = p_Body.drag ? 3.5f : 2.5f;
+    // The speed wanted: towards the place, at most a gentle drag, nothing once there.
+    const float s_Top = p_Body.drag ? 2.5f : 1.8f;
     coop::Vec3 s_Want {};
 
-    if (s_Flat > 0.12f) {
-        const float s_Speed = std::min(4.f * s_Flat, s_Top);
+    // Dead zone: don't push if we're close enough, stops jitter from tiny corrections.
+    if (s_Flat > 0.25f) {
+        const float s_Speed = std::min(3.f * s_Flat, s_Top);
         s_Want = { s_Err.x / s_Flat * s_Speed, s_Err.y / s_Flat * s_Speed, 0.f };
     }
 
@@ -4291,7 +4292,7 @@ void SdkWorld::UpdateMovedBodies() {
         // Time to get there: longer for a longer way (a long drag let go of far behind the stream).
         const double s_For = m_Now - s_Body.since;
         const double s_Allowed = std::clamp(3.0 + 0.6 * s_Body.startOff, 3.0, 8.0);
-        const bool s_There = s_Off < 0.35f && s_Speed < 0.4f;
+        const bool s_There = s_Off < 0.5f && s_Speed < 0.5f;
         coop::Transform s_Now;
         const bool s_Level = ActorTransform(s_Actor, s_Now) && std::fabs(s_Now.pos.z - s_Body.want.pos.z) < 0.5f;
 
@@ -4759,9 +4760,17 @@ void SdkWorld::CollectBodyChanges(std::vector<coop::ItemChange>& p_Out) {
         }
 
         // While our 47 drags or dumps it, follow it in real time so the partner sees it move as it
-        // happens (not only once it comes to rest). Throttled to 10/s so the link isn't flooded.
+        // happens (not only once it comes to rest). Throttled to 20/s for smooth dragging.
         if (s_Actor->m_bIsBeingDragged || s_Actor->m_bIsBeingDumped) {
-            if (m_Now - s_Body.lastDragSent > 0.1) {
+            if (m_Now - s_Body.lastDragSent > 0.05) {
+                // Calculate velocity from last known position for smooth following on partner side.
+                if (m_Now - s_Body.lastDragAt > 0.0) {
+                    float dt = static_cast<float>(m_Now - s_Body.lastDragAt);
+                    if (dt > 0.0f)
+                        s_Body.lastDragVel = (s_Xf.pos - s_Body.last) * (1.0f / dt);
+                }
+                s_Body.lastDragAt = m_Now;
+                s_Body.last = s_Xf.pos;
                 s_Body.lastDragSent = m_Now;
                 p_Out.push_back({ s_Id, static_cast<uint8_t>(coop::ItemFlag_Body), s_Xf });
             }
@@ -4826,12 +4835,19 @@ void SdkWorld::ApplyPeerBody(const coop::ItemChange& p_Change) {
     const float s_Off = s_HaveOurs ? coop::Distance(s_Ours.pos, p_Change.xf.pos) : 0.f;
 
     // The partner is dragging it right now (no Rest flag): follow as it moves, in real time.
+    // No velocity extrapolation: direct follow keeps the body stable, no shaking.
     if (!(p_Change.flags & coop::ItemFlag_Rest) && !(p_Change.flags & coop::ItemFlag_BodyHidden) &&
         CanMoveBodies() && s_Actor != m_LocalVictim && !s_Actor->m_bIsBeingDragged && !s_Actor->m_bIsBeingDumped) {
+        auto& s_Body = m_Bodies[p_Change.id];
+
+        s_Body.last = p_Change.xf.pos;
+        s_Body.lastDragAt = m_Now;
+
         MoveBodyTo(p_Change.id, s_Actor, p_Change.xf);
         if (m_Trace) {
             char s_Text[200];
-            std::snprintf(s_Text, sizeof(s_Text), "body: %s dragged by the partner, ours follows (%.1f m)", s_Actor->m_sActorName.c_str(), s_Off);
+            std::snprintf(s_Text, sizeof(s_Text), "body: %s dragged by the partner, ours follows (%.1f m)",
+                s_Actor->m_sActorName.c_str(), s_Off);
             m_Trace(s_Text);
         }
         return;

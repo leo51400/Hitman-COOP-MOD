@@ -151,3 +151,32 @@ namespace {
 void GamePause::SetPartnerPause(bool /*p_Paused*/) { }
 
 void GamePause::SetWaitPause(bool /*p_Paused*/) { }
+
+void GamePause::ForceRelease() {
+    if (!Available())
+        return;
+
+    // Libère la demande "UI_Menus" (menu Échap, inventaire, etc.) pour que le jeu
+    // ne reste pas en pause en coop.
+    const ZString s_Menus = Name(c_Menus, sizeof(c_Menus) - 1);
+    if (g_Find(g_Requests, &s_Menus) >= 0) {
+        Hooks::ZGameLoopManager_ReleasePause->Call(Globals::GameLoopManager, s_Menus);
+        *g_Changed = 1;
+    }
+
+    // Libère aussi nos propres demandes (par sécurité).
+    const ZString s_Ours = Name(c_Ours, sizeof(c_Ours) - 1);
+    if (g_Find(g_Requests, &s_Ours) >= 0) {
+        Hooks::ZGameLoopManager_ReleasePause->Call(Globals::GameLoopManager, s_Ours);
+        *g_Changed = 1;
+    }
+
+    const ZString s_Wait = Name(c_Wait, sizeof(c_Wait) - 1);
+    if (g_Find(g_Requests, &s_Wait) >= 0) {
+        Hooks::ZGameLoopManager_ReleasePause->Call(Globals::GameLoopManager, s_Wait);
+        *g_Changed = 1;
+    }
+
+    g_Holding = false;
+    g_Waiting = false;
+}

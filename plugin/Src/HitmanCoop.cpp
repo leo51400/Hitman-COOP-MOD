@@ -1089,6 +1089,11 @@ bool HitmanCoop::OnTeamEvent(const std::string& p_Name, const std::string& p_Jso
         return true;
     }
 
+    if (p_Name == "Coop_Outfit") {
+        OnPeerOutfit(p_Json);
+        return true;
+    }
+
     if (p_Name == "Coop_SilentAssassin") {
         OnPeerSilentAssassin(p_Json);
         return true;
@@ -1299,6 +1304,14 @@ void HitmanCoop::UpdatePlayerState() {
         m_SilentAssassinOurs = s_SABroken;
         m_LastSASent = s_Now;
         SendSilentAssassin(s_Now);
+    }
+
+    // Outfit sync: tell the partner when our 47 changes clothes so their stand-in wears the same.
+    coop::OutfitDesc s_LocalOutfit;
+    if (m_World.GetLocalOutfit(s_LocalOutfit) && s_LocalOutfit != m_LocalOutfit && m_FrameStatus.synced) {
+        m_LocalOutfit = s_LocalOutfit;
+        m_LastOutfitSent = s_Now;
+        SendOutfit(s_Now);
     }
 
     m_Session->SetLocalPlayerState(s_State);
@@ -1626,6 +1639,8 @@ void HitmanCoop::OnFrameUpdate(const SGameUpdateEvent& p_UpdateEvent) {
     m_World.SetClock(s_Now);
     m_World.SetViewSize(m_ViewWidth, m_ViewHeight);
     m_World.SetPauseTogether(m_PauseTogetherSetting);
+    // Empêche le jeu de rester en pause quand on ouvre le menu Échap ou l'inventaire en coop.
+    GamePause::ForceRelease();
     m_World.SetSounds(m_SoundsSetting);
     m_World.SetFeet(m_FeetSetting);
     m_World.SetMarkRules(m_MarkSecondsSetting.load(), m_MaxMarksSetting.load());
@@ -1801,7 +1816,11 @@ void HitmanCoop::OnFrameUpdate(const SGameUpdateEvent& p_UpdateEvent) {
             double npc, pose;
             size_t poses;
             float range;
-        } c_Quality[] = { { 1.0 / 10.0, 1.0 / 8.0, 16, 35.f }, { 1.0 / 15.0, 1.0 / 12.0, 32, 50.f }, { 1.0 / 20.0, 1.0 / 15.0, 40, 60.f } };
+        } c_Quality[] = {
+            { 1.0 / 15.0, 1.0 / 10.0, 24, 45.f },   // low
+            { 1.0 / 20.0, 1.0 / 15.0, 36, 60.f },   // normal
+            { 1.0 / 30.0, 1.0 / 20.0, 48, 75.f },   // high
+        };
         const auto& s_Quality = c_Quality[std::clamp(m_SyncQualitySetting.load(), 0, 2)];
         s_Config.npcInterval = s_Quality.npc;
         s_Config.npcPoseInterval = s_Quality.pose;
@@ -3097,6 +3116,51 @@ void HitmanCoop::OnPeerDetectionState(const std::string& p_Json) {
         m_World.NotifyAs(SdkWorld::ToastKind::Partner, s_Partner + " found a body.");
     else if (!s_Aware.empty())
         m_World.NotifyAs(SdkWorld::ToastKind::Partner, s_Partner + ": " + s_Aware + ".");
+}
+
+// ---------------------------------------------------------------------------
+// Outfit sync: when one player changes clothes, the partner's stand-in wears the same.
+
+void HitmanCoop::SendOutfit(double p_Now) {
+    if (!m_Session || !m_Session->Synced())
+        return;
+
+    std::string s_Json = "{\"repo\":\"" + m_LocalOutfit.repositoryId +
+        "\",\"charset\":" + std::to_string(m_LocalOutfit.charset) +
+        ",\"variation\":" + std::to_string(m_LocalOutfit.variation) + "}";
+    m_Session->SendMissionEvent("Coop_Outfit", s_Json);
+}
+
+void HitmanCoop::OnPeerOutfit(const std::string& p_Json) {
+    const std::string& s_Partner = m_FrameStatus.peerName.empty() ? std::string("Your partner") : m_FrameStatus.peerName;
+
+    std::string s_Repo;
+    const size_t s_RAt = p_Json.find("\"repo\":\"");
+    if (s_RAt != std::string::npos) {
+        const size_t s_Start = s_RAt + 8;
+        const size_t s_End = p_Json.find('"', s_Start);
+        if (s_End != std::string::npos)
+            s_Repo = p_Json.substr(s_Start, s_End - s_Start);
+    }
+
+    int32_t s_Charset = 0;
+    const size_t s_CAt = p_Json.find("\"charset\":");
+    if (s_CAt != std::string::npos)
+        s_Charset = static_cast<int32_t>(std::atoi(p_Json.c_str() + s_CAt + 10));
+
+    int32_t s_Variation = 0;
+    const size_t s_VAt = p_Json.find("\"variation\":");
+    if (s_VAt != std::string::npos)
+        s_Variation = static_cast<int32_t>(std::atoi(p_Json.c_str() + s_VAt + 12));
+
+    if (!s_Repo.empty()) {
+        coop::OutfitDesc s_Outfit;
+        s_Outfit.repositoryId = s_Repo;
+        s_Outfit.charset = s_Charset;
+        s_Outfit.variation = s_Variation;
+        m_World.SetRemoteOutfit(s_Outfit);
+        m_World.NotifyAs(SdkWorld::ToastKind::Partner, s_Partner + " changed outfit.");
+    }
 }
 
 DEFINE_ZHM_PLUGIN(HitmanCoop);

@@ -345,6 +345,8 @@ public:
         bool cloth = true;
         bool restTold = false; // where it came to lie, told once (it fell in our game: ours is the one that counts)
         double lastDragSent = 0.0; // last time its mid-drag position was sent to the partner
+        coop::Vec3 lastDragVel {}; // last known velocity while being dragged (for smooth following)
+        double lastDragAt = 0.0;   // when we last received a drag update from the partner
     };
     std::unordered_map<uint64_t, Body> m_Bodies;
     // Bodies we put down for the partner (their kill or knock-out, shown here): where theirs

@@ -204,6 +204,12 @@ private:
     void SendSilentAssassin(double p_Now);
     void OnPeerSilentAssassin(const std::string& p_Json);
 
+    // Outfit (disguise) sync: when our 47 changes clothes, the partner's stand-in wears the same.
+    coop::OutfitDesc m_LocalOutfit;
+    double m_LastOutfitSent = -100.0;
+    void SendOutfit(double p_Now);
+    void OnPeerOutfit(const std::string& p_Json);
+
     // Detection state (spotted / trespassing / disguise blown): echoed to the partner so both
     // HUDs show who is compromised.
     bool m_PartnerDetected = false;

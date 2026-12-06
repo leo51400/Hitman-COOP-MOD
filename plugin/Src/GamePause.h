@@ -13,6 +13,9 @@ namespace GamePause {
     void SetWaitPause(bool p_Paused);
     bool Holding(); // either hold is on
     void Forget(); // a new scene: our hold is gone with the old one
+    // Force la libération de toute demande de pause active (menu Échap, inventaire, etc.)
+    // afin que le jeu continue de tourner en coop.
+    void ForceRelease();
 
     // The game's "RestartLevel" (what the pause menu's Restart calls), found by its registration
     // under that name; false if this game build has none.
