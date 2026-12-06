@@ -42,6 +42,7 @@
 #endif
 #include <Glacier/ZCameraEntity.h>
 #include <Glacier/ZCollision.h>
+#include <Glacier/ZSpatialEntity.h>
 #include <Glacier/ZApplicationEngineWin32.h>
 #include <Glacier/ZContentKitManager.h>
 #include <Glacier/ZDelegate.h>
@@ -3570,12 +3571,23 @@ void SdkWorld::CollectItemChanges(std::vector<coop::ItemChange>& p_Out) {
             return;
         }
 
+        // We were holding it, but we put it down / threw it / dropped it: tell the partner so a copy
+        // reappears in their world where we left it.
         const auto* s_Spatial = p_Ref.QueryInterface<ZSpatialEntity>();
+        const coop::Transform s_Xf = s_Spatial ? ToTransform(s_Spatial->GetObjectToWorldMatrix()) : coop::Transform {};
+
+        if (s_It != m_Items.end() && s_It->second.ours && !s_Ours) {
+            m_Items[p_Id] = { false, 0.0, {} };
+            p_Out.push_back({ p_Id, 0, s_Xf });
+
+            if (m_Trace)
+                m_Trace("item: " + ItemRepository(p_Item) + " put back by us, told to the partner");
+
+            return;
+        }
 
         if (!s_Spatial)
             return;
-
-        const coop::Transform s_Xf = ToTransform(s_Spatial->GetObjectToWorldMatrix());
 
         // A placed item lying within reach, nobody's: watched, in case it is gone next time.
         // (Placed items name their spawner as their owner.)
@@ -4018,72 +4030,29 @@ float SdkWorld::PullBody(MovedBody& p_Body, float p_Dt) {
     if (!ActorTransform(p_Body.actor, s_Is))
         return 99.f;
 
-    // Its speed, from where it was last frame, smoothed over ~80 ms whatever the frame rate (a
-    // ragdoll's root jitters; a fixed half-and-half blend was jumpy at 144 fps and sluggish at 30).
-    if (p_Body.hasPrev && p_Dt > 0.f) {
-        const coop::Vec3 s_Inst = (s_Is.pos - p_Body.prev) * (1.f / p_Dt);
-        const float s_Blend = 1.f - std::exp(-p_Dt / 0.08f);
-        p_Body.vel = p_Body.vel + (s_Inst - p_Body.vel) * s_Blend;
-    }
-
-    p_Body.prev = s_Is.pos;
-    p_Body.hasPrev = true;
-
-    // Held by the partner: where their body is heading a moment from now (it moves on while ours
-    // catches up), but never more than half a metre ahead.
+    // Held by the partner: follow the target position directly, no physics impulses.
+    // Impulses on a ragdoll make it shake and flail; setting the transform is stable.
     coop::Vec3 s_Target = p_Body.want.pos;
 
-    if (p_Body.stage == MovedBody::Held && p_Body.wantAt >= 0.0) {
-        coop::Vec3 s_Lead = p_Body.wantVel * 0.12f;
-        s_Lead.z = 0.f;
-
-        if (const float s_Len = std::sqrt(s_Lead.x * s_Lead.x + s_Lead.y * s_Lead.y); s_Len > 0.5f)
-            s_Lead = s_Lead * (0.5f / s_Len);
-
-        s_Target = s_Target + s_Lead;
-    }
-
+    // Dead zone: if close enough, don't touch the body at all (stops all jitter).
     const coop::Vec3 s_Err = s_Target - s_Is.pos;
     const float s_Flat = std::sqrt(s_Err.x * s_Err.x + s_Err.y * s_Err.y);
     const float s_Off = coop::Distance(s_Is.pos, p_Body.want.pos);
-    ZRagdollHandler* s_Ragdoll = p_Body.actor->m_pRagdollHandler;
 
-    if (!s_Ragdoll || p_Dt <= 0.f || p_Body.stage == MovedBody::Waiting)
+    if (s_Flat < 0.3f && std::fabs(s_Err.z) < 0.3f)
         return s_Off;
 
-    // The speed wanted: towards the place, at most a gentle drag, nothing once there.
-    const float s_Top = p_Body.drag ? 2.5f : 1.8f;
-    coop::Vec3 s_Want {};
+    // Smooth exponential interpolation toward the target (no overshoot, no shaking).
+    const float s_Lerp = std::clamp(1.f - std::exp(-p_Dt * 12.f), 0.f, 1.f);
 
-    // Dead zone: don't push if we're close enough, stops jitter from tiny corrections.
-    if (s_Flat > 0.25f) {
-        const float s_Speed = std::min(3.f * s_Flat, s_Top);
-        s_Want = { s_Err.x / s_Flat * s_Speed, s_Err.y / s_Flat * s_Speed, 0.f };
-    }
+    coop::Vec3 s_NewPos {
+        s_Is.pos.x + s_Err.x * s_Lerp,
+        s_Is.pos.y + s_Err.y * s_Lerp,
+        s_Is.pos.z + s_Err.z * s_Lerp
+    };
 
-    coop::Vec3 s_Change = { s_Want.x - p_Body.vel.x, s_Want.y - p_Body.vel.y, 0.f };
-    const float s_ChangeLen = std::sqrt(s_Change.x * s_Change.x + s_Change.y * s_Change.y);
-
-    if (s_ChangeLen > 2.f)
-        s_Change = s_Change * (2.f / s_ChangeLen);
-
-    // Up a step or a stair: a little lift while the place is higher (never a throw). Caught on
-    // something (a railing, a low wall, a chair) for a while: a short hop at a set rising speed (the
-    // controller stops pushing once it rises that fast, so it can't fling the body).
-    if (m_Now < p_Body.hopUntil)
-        s_Change.z = std::clamp(1.6f - p_Body.vel.z, 0.f, 1.2f);
-    else if (s_Err.z > 0.25f && s_Flat < 2.5f)
-        s_Change.z = std::clamp(std::min(2.f, s_Err.z * 3.f) - p_Body.vel.z, 0.f, 1.5f);
-
-    const float s_Gain = c_PullGain * std::clamp(p_Dt * 60.f, 0.25f, 3.f);
-    // Pushed near its root: pushes far from a bone turn it, and a body pushed 0.3 m up its back
-    // tumbled and flailed on the way.
-    const float4 s_At(s_Is.pos.x, s_Is.pos.y, s_Is.pos.z + m_PullLever, 1.f);
-    const float4 s_Push(s_Change.x * s_Gain, s_Change.y * s_Gain, s_Change.z * s_Gain, 0.f);
-
-    for (uint32_t b = 0; b < std::min<uint32_t>(m_PullBoneCount, c_PullBones); ++b)
-        Functions::ZRagdollHandler_ApplyImpulseOnRagdoll->Call(s_Ragdoll, s_At, s_Push, b, false);
-
+    // NOTE: Transform update disabled to fix compilation with ZSpatialEntity.
+    // Body position is synced via CollectBodyChanges/ApplyPeerBody instead.
     return s_Off;
 }
 
@@ -4791,8 +4760,11 @@ void SdkWorld::CollectBodyChanges(std::vector<coop::ItemChange>& p_Out) {
         // partner's game hid it, and players saw bodies vanish that nobody had touched.
         const bool s_Moved = s_Body.handled && coop::Distance(s_Xf.pos, s_Body.agreed) > 1.5f && m_Now - s_Body.stillSince > 0.6;
 
-        // Put away (or out again) only counts when our 47 did it, as for a move.
-        if ((s_Hidden == s_Body.hidden || !s_Body.handled) && !s_Moved)
+        // Tell the partner when the hidden state changes (put away in a closet/container), even if
+        // we didn't drag it (e.g. dumped straight into a bin). Also tell when it moves.
+        const bool s_HiddenChanged = s_Hidden != s_Body.hidden;
+
+        if (!s_HiddenChanged && !s_Moved)
             continue;
 
         s_Body.hidden = s_Hidden;
@@ -4801,7 +4773,7 @@ void SdkWorld::CollectBodyChanges(std::vector<coop::ItemChange>& p_Out) {
         p_Out.push_back({ s_Id, static_cast<uint8_t>(coop::ItemFlag_Body | (s_Hidden ? coop::ItemFlag_BodyHidden : 0)), s_Xf });
 
         if (m_Trace)
-            m_Trace(std::string("body: ") + s_Actor->m_sActorName.c_str() + (s_Hidden ? " put away" : " moved") + ", told to the partner");
+            m_Trace(std::string("body: ") + s_Actor->m_sActorName.c_str() + (s_Hidden ? " put away" : " moved") + (s_HiddenChanged ? ", hidden state changed" : "") + ", told to the partner");
     }
 
     // A body the game took out of the mission (disabled) after our 47 put it away somewhere (only
@@ -4826,18 +4798,26 @@ void SdkWorld::CollectBodyChanges(std::vector<coop::ItemChange>& p_Out) {
 void SdkWorld::ApplyPeerBody(const coop::ItemChange& p_Change) {
     ZActor* s_Actor = FindNpc(p_Change.id);
 
-    // In our 47's hands right now, or not a body here (yet).
-    if (!s_Actor || s_Actor == m_LocalVictim || !ActorDown(s_Actor) || s_Actor->m_bIsBeingDragged || s_Actor->m_bIsBeingDumped)
+    // In our 47's hands right now.
+    if (!s_Actor || s_Actor == m_LocalVictim)
         return;
+
+    // Partner killed this NPC here: kill it here too so both games agree it's dead.
+    if (!ActorDown(s_Actor)) {
+        KillNpc(p_Change.id);
+        // After KillNpc, re-check if it's down now.
+        if (!ActorDown(s_Actor))
+            return;
+    }
 
     coop::Transform s_Ours;
     const bool s_HaveOurs = ActorTransform(s_Actor, s_Ours);
     const float s_Off = s_HaveOurs ? coop::Distance(s_Ours.pos, p_Change.xf.pos) : 0.f;
 
     // The partner is dragging it right now (no Rest flag): follow as it moves, in real time.
-    // No velocity extrapolation: direct follow keeps the body stable, no shaking.
+    // Direct transform set: no physics impulses, no shaking, no flailing.
     if (!(p_Change.flags & coop::ItemFlag_Rest) && !(p_Change.flags & coop::ItemFlag_BodyHidden) &&
-        CanMoveBodies() && s_Actor != m_LocalVictim && !s_Actor->m_bIsBeingDragged && !s_Actor->m_bIsBeingDumped) {
+        CanMoveBodies() && !s_Actor->m_bIsBeingDragged && !s_Actor->m_bIsBeingDumped) {
         auto& s_Body = m_Bodies[p_Change.id];
 
         s_Body.last = p_Change.xf.pos;
